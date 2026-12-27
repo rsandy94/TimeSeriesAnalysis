@@ -1,0 +1,14 @@
+{
+  "_captured_at": "2026-12-27T06:05:20.923888Z",
+  "_captured_run_id": "r_28bc91eb5dbf4aafaae73eaa7e0143cf",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "Table WORK.PRE_RFM created",
+    "Table WORK.SEGMENT1 created"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ]
+}

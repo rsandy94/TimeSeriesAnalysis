@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_promo_panel_regression",
+  "source_file": "Project_code.sas",
+  "source_blob_sha": "45d2cfa060488d2844add6188331524572043a8d",
+  "source_commit": "a8b7fc7b428a245acff38dad999f083e5ebc6d2a",
+  "notes": "Promotion-effect block (PROC CORR, interaction terms, PROC REG with VIF/COLLIN, two-way PROC PANEL) run unmodified on a made-up 6-store x 12-week panel."
+}

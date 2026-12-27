@@ -1,0 +1,199 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* Stand-in for the imported panelist demographics (Panel_demo.csv): same column names, 40 made-up households. */
+5          data demo;
+6          input Panelist_ID Combined_Pre_Tax_Income_of_HH Age_Group_Applied_to_Male_HH Type_of_Residential_Possession Education_Level_Reached_by_Femal Education_Level_Reached_by_Male Occupation_Code_of_Male_HH Male_Working_Hour_Code Age_Group_Applied_to_Female_HH Occupation_Code_of_Female_HH Female_Working_Hour_Code Number_of_TVs_Used_by_HH Number_of_TVs_Hooked_to_Cable HH_Head_Race__RACE2_ HH_Head_Race__RACE3_ Microwave_Owned_by_HH market_based_upon_zipcode Children_Group_Code Family_Size HH_AGE HH_EDU Marital_Status HH_RACE Number_of_Dogs Number_of_Cats MALE_SMOKE Panelist_Type HISP_CAT HISP_FLAG;
+7          datalines;
+48         ;
+49         run;
+
+NOTE: The data set WORK.DEMO has 40 observations and 29 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+50
+51         data demo1;
+52         set demo(rename=(Panelist_ID=PANID Combined_Pre_Tax_Income_of_HH=Income Age_Group_Applied_to_Male_HH=Age_Male_HH Type_of_Residential_Possession=Res_type
+53
+54         Education_Level_Reached_by_Femal= Edu_Female Education_Level_Reached_by_Male=Edu_Male Occupation_Code_of_Male_HH=Occ_Male_HH Male_Working_Hour_Code= Male_Hr
+55         Age_Group_Applied_to_Female_HH=Age_Female_HH Occupation_Code_of_Female_HH=Occ_Female_HH Female_Working_Hour_Code=Female_Hr Number_of_TVs_Used_by_HH=No_Tv_HH
+56         Number_of_TVs_Hooked_to_Cable=No_Tv_Cable HH_Head_Race__RACE2_=HH_Race2 HH_Head_Race__RACE3_=HH_Race3 Microwave_Owned_by_HH=Microwave_HH market_based_upon_zipcode=mkt_zipcode
+57         ));
+58         run;
+
+NOTE: There were 40 observations read from the data set WORK.DEMO.
+NOTE: The data set WORK.DEMO1 has 40 observations and 29 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+59
+60         proc freq data=demo1;
+61         table HH_Race3;
+62         run;
+NOTE: There were 40 observations read from the data set WORK.DEMO1.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+63
+64         proc sql;
+65         create table demographics(drop=HH_Race2 Microwave_HH MALE_SMOKE Panelist_Type Res_type HISP_CAT HISP_FLAG) as
+66         select * from demo1 where Age_Female_HH<>0 and Age_Female_HH<>7 and Age_Male_HH<>0 and Age_Male_HH<>7 and Children_Group_Code<>0
+67         AND Edu_Female<>0 AND Edu_Female<>9 AND Edu_Male<>0 AND Edu_Male<>9 AND Family_Size<>0 AND Female_Hr<>7 AND HH_AGE<>0 AND HH_AGE<>7 and HH_EDU<>0 AND Income<>0 AND
+68         Male_Hr<>0 AND Marital_Status<>0 AND Occ_Male_HH<>11 AND Occ_Female_HH<>11;
+NOTE: Table WORK.DEMOGRAPHICS created, with 33 rows and 22 columns.
+69         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+70
+71         proc sql;
+72         select * from demographics(obs=10);
+73         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+74
+75         proc sql;
+76         create table demo_cust as
+77         select PANID,Marital_Status,HH_RACE,HH_Race3,Children_Group_Code,
+78         CASE
+79         	when Income in (1,2,3,4,5) then "LOW"
+80         	when Income in (6,7,8,9) then "MEDIUM"
+81         	ELSE "HIGH" END AS FAM_INCOME,
+82         CASE
+83         	when Family_Size in (1,2,3) then "SMALL"
+84         	else "LARGE" end as FAM_SIZE,
+85         CASE
+86         	WHEN Age_Male_HH IN (1) THEN 'YOUNG'
+87         	WHEN Age_Male_HH IN (2,3,4) THEN 'MIDDLE_AGE'
+88         	ELSE 'OLD' END AS AGE_MALE,
+89         CASE
+90         	WHEN Age_Female_HH IN (1) THEN 'YOUNG'
+91         	WHEN Age_Female_HH IN (2,3,4) THEN 'MIDDLE_AGE'
+92         	ELSE 'OLD' END AS AGE_FEMALE,
+93         CASE
+94         	WHEN Edu_Female IN (1,2,3,4,5) THEN 'SCHOOL'
+95         	ELSE 'COLLEGE' END AS Edu_Female,
+96         CASE
+97         	WHEN Edu_Male IN (1,2,3,4,5) THEN 'SCHOOL'
+98         	ELSE 'COLLEGE' END AS Edu_Male,
+99         CASE
+100        	WHEN Occ_Male_HH IN (1,2,3) THEN 'WHITE_COLLAR_HIGH'
+101        	WHEN Occ_Male_HH IN (4,5) THEN 'WHITE_COLLAR_LOW'
+102        	WHEN Occ_Male_HH IN (6,7,8,9) THEN 'BLUE_COLLAR'
+103        	WHEN Occ_Male_HH IN (10,13) THEN 'NOTWORKING'
+104        	ELSE 'OTHER' END AS OCC_Male,
+105
+106        CASE
+107        	WHEN Occ_Female_HH IN (1,2,3) THEN 'WHITE_COLLAR_HIGH'
+108        	WHEN Occ_Female_HH IN (4,5) THEN 'WHITE_COLLAR_LOW'
+109        	WHEN Occ_Female_HH IN (6,7,8,9) THEN 'BLUE_COLLAR'
+110        	WHEN Occ_Female_HH IN (10,13) THEN 'NOTWORKING'
+111        	ELSE 'OTHER' END AS OCC_Female,
+112        Number_of_Dogs+Number_of_Cats as Total_Pets
+113        from demographics;
+NOTE: Table WORK.DEMO_CUST created, with 33 rows and 14 columns.
+114        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+115
+116
+117        /* CREATING DUMMY VARIABLES */
+118
+119        data demo_cust1;
+120        set demo_cust;
+121        if FAM_INCOME="LOW" then FAM_INCOME_L=1; else FAM_INCOME_L=0;
+122        if FAM_INCOME="MEDIUM" then FAM_INCOME_M=1;else FAM_INCOME_M=0;
+123        if FAM_INCOME="HIGH" then FAM_INCOME_H=1;else FAM_INCOME_H=0;
+124
+125        if FAM_SIZE="SMALL" then FAM_SIZE_S=1;else FAM_SIZE_S=0;
+126        if FAM_SIZE="LARGE" then FAM_SIZE_L=1;else FAM_SIZE_L=0;
+127
+128        if AGE_MALE="YOUNG" then AGE_MALE_Y=1;else AGE_MALE_Y=0;
+129        if AGE_MALE="MIDDLE_AGE" then AGE_MALE_M=1;else AGE_MALE_M=0;
+130        if AGE_MALE="OLD" then AGE_MALE_O=1;ELSE AGE_MALE_O=0;
+131
+132        if AGE_FEMALE="YOUNG" then AGE_FEMALE_Y=1;else AGE_FEMALE_Y=0;
+133        if AGE_FEMALE="MIDDLE_AGE" then AGE_FEMALE_M=1;else AGE_FEMALE_M=0;
+134        if AGE_FEMALE="OLD" then AGE_FEMALE_O=1;ELSE AGE_FEMALE_O=0;
+135
+136        if Edu_Female="SCHOOL" then Edu_Female_S=1;else Edu_Female_S=0;
+137        if Edu_Female="COLLEGE" then  Edu_Female_C=1;ELSE Edu_Female_C=0;
+138
+139        if Edu_Male="SCHOOL" then Edu_Male_S=1;else Edu_Male_S=0;
+140        if Edu_Male="COLLEGE" then Edu_Male_C=1;ELSE Edu_Male_C=0;
+141
+142        if OCC_Male="WHITE_COLLAR_HIGH" then OCC_Male_WH=1;else OCC_Male_WH=0;
+143        if OCC_Male="WHITE_COLLAR_LOW" then OCC_Male_WL=1;else OCC_Male_WL=0;
+144        if OCC_Male="BLUE_COLLAR" then OCC_Male_B=1;else OCC_Male_B=0;
+145        if OCC_Male="NOTWORKING" then OCC_Male_NW=1;else OCC_Male_NW=0;
+146        if OCC_Male="OTHER" then OCC_Male_O=1;else OCC_Male_O=0;
+147
+148        if OCC_Female="WHITE_COLLAR_HIGH" then OCC_Female_WH=1;else OCC_Female_WH=0;
+149        if OCC_Female="WHITE_COLLAR_LOW" then OCC_Female_WL=1;else OCC_Female_WL=0;
+150        if OCC_Female="BLUE_COLLAR" then OCC_Female_B=1;else OCC_Female_B=0;
+151        if OCC_Female="NOTWORKING" then OCC_Female_NW=1;else OCC_Female_NW=0;
+152        if OCC_Female="OTHER" then OCC_Female_O=1;else OCC_Female_O=0;
+153
+154        if Marital_Status=1 then Marital_Status_S=1;else Marital_Status_S=0;
+155        if Marital_Status=2 then Marital_Status_M=1;else Marital_Status_M=0;
+156        if Marital_Status in (3,4,5) then Marital_Status_DW=1;else Marital_Status_DW=0;
+157
+158        if HH_RACE=3 then HH_RACE_H=1;ELSE HH_RACE_H=0;
+159        IF HH_RACE NE 3 THEN HH_RACE_NH=1;ELSE HH_RACE_NH=0;
+160
+161        if HH_Race3=1 then HH_Race3_W=1;else HH_Race3_W=0;
+162        if HH_Race3=2 then HH_Race3_B=1;else HH_Race3_B=0;
+163        if HH_Race3=3 then HH_Race3_H=1;else HH_Race3_H=0;
+164        if HH_Race3=4 then HH_Race3_A=1;else HH_Race3_A=0;
+165        if HH_Race3 in (5,6,7) then HH_Race3_O=1;else HH_Race3_O=0;
+166
+167        IF Total_Pets=0 THEN Total_Pets_0=1; ELSE Total_Pets_0=0;
+168        IF Total_Pets NE 0 THEN Total_Pets_1=1; ELSE Total_Pets_1=0;
+169
+170        if Children_Group_Code=1 then Child_1=1;else Child_1=0;
+171        if Children_Group_Code=2 then Child_2=1;else Child_2=0;
+172        if Children_Group_Code=3 then Child_3=1;else Child_3=0;
+173        if Children_Group_Code=4 then Child_4=1;else Child_4=0;
+174        if Children_Group_Code=5 then Child_5=1;else Child_5=0;
+175        if Children_Group_Code=6 then Child_6=1;else Child_6=0;
+176        if Children_Group_Code=7 then Child_7=1;else Child_7=0;
+177        RUN;
+
+NOTE: There were 33 observations read from the data set WORK.DEMO_CUST.
+NOTE: The data set WORK.DEMO_CUST1 has 33 observations and 58 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+178
+179        data demo_cust1(drop =HH_Race3 Total_Pets HH_RACE Marital_Status OCC_Female OCC_Male Edu_Male Edu_Female AGE_FEMALE
+180        AGE_MALE FAM_SIZE FAM_INCOME Children_Group_Code);
+181        set demo_cust1;
+182        run;
+
+NOTE: There were 33 observations read from the data set WORK.DEMO_CUST1.
+NOTE: The data set WORK.DEMO_CUST1 has 33 observations and 45 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+183
+184

@@ -1,0 +1,77 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* Stand-in for T1, the scanner data joined to the store file: brand (L5), feature (F), display (D), price reduction (PR) per record. */
+5          data T1;
+6          infile datalines dlm=',' dsd;
+7          input L5 :$20. F :$4. D PR;
+8          datalines;
+99         ;
+100        run;
+
+NOTE: The data set WORK.T1 has 90 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+101
+102        /*Creating Dummy Variables*/
+103        DATA T2;
+104        SET T1;
+105        IF F='NONE' THEN DO ;F_N=1; F_B=0 ; F_A=0 ; F_APLUS=0 ; F_C=0;END;
+106        IF F='A+' THEN DO;F_APLUS=1 ; F_B=0 ; F_A=0 ; F_N=0 ; F_C=0;END;
+107        IF F='A' THEN DO;F_A=1 ; F_B=0  ; F_APLUS=0 ; F_N=0 ; F_C=0;END;
+108        IF F='B' THEN  DO; F_B=1  ; F_A=0 ; F_APLUS=0 ; F_N=0 ; F_C=0;END;
+109        IF F='C' THEN DO;F_C=1 ; F_B=0 ; F_A=0 ; F_APLUS=0 ; F_N=0;END;
+110
+111        IF D='0' THEN DO;D_2=0 ; D_1=0 ; D_0=1;END;
+112        IF D='1' THEN DO;D_2=0 ; D_1=1 ; D_0=0;END;
+113        IF D='2' THEN DO;D_2=1 ; D_1=0 ; D_0=0;END;
+114
+115        IF PR='0' THEN DO;PR_1=0 ; PR_0=1;END;
+116        IF PR='1' THEN DO;PR_1=1 ; PR_0=0;END;
+117
+118        IF L5='KRAFT MIRACLE WHIP' THEN DECISION='A';
+119        ELSE IF L5='HELLMANNS' THEN DECISION='B';
+120        ELSE IF L5='BEST FOODS' THEN DECISION='C';
+121        RUN;
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      111:6   112:6   113:6   115:7   116:7
+
+NOTE: There were 90 observations read from the data set WORK.T1.
+NOTE: The data set WORK.T2 has 90 observations and 15 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+122
+123        /*Selecting only 3 brands*/
+124        DATA T3;
+125        SET T2;
+126        IF DECISION = "." then delete;
+127        RUN;
+
+NOTE: There were 90 observations read from the data set WORK.T2.
+NOTE: The data set WORK.T3 has 90 observations and 15 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+128
+129        /*Logistic Model*/
+130        PROC LOGISTIC data=T3 descending;
+131          class DECISION(ref = "B") / param=ref ;
+132          model DECISION = F_N F_A F_B F_C D_0 D_2 PR_0/ link = glogit;
+133        RUN;
+NOTE: PROC LOGISTIC is fitting the generalized logit model. The logits modeled contrast each response category against the reference category (DECISION='A').
+NOTE: Convergence criterion (GCONV=1E-8) satisfied.
+NOTE: There were 90 observations read from the data set WORK.T3.
+NOTE: PROCEDURE LOGISTIC used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.00 seconds
+      
+

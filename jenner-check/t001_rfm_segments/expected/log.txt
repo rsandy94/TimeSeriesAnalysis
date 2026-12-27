@@ -1,0 +1,181 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* RFM ANALYSIS - monetary / frequency / recency segmentation.
+5             Stand-in input: a small week-level purchase table in place of the
+6             merged scanner-panel data (final_week_merged). */
+7          data final_week_merged;
+8          input PANID DOLLARS WEEK;
+9          datalines;
+89         run;
+NOTE: Invalid data for WEEK in line 88 12-16.
+RULE:     ----+----1----+----2
+88        1020 25.86 1165;
+PANID=1020 DOLLARS=25.86 WEEK=. _ERROR_=1 _N_=79
+
+NOTE: The data set WORK.FINAL_WEEK_MERGED has 79 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+90
+91         /* CREATING MONETARY, FREQUENCY AND RECENCY VARIABLES*/
+92         PROC SQL;
+93         CREATE TABLE PRE_RFM AS
+94         SELECT PANID, SUM(DOLLARS) AS MONETARY,COUNT(week) AS FREQUENCY,MAX(week) AS last_buy,
+95         MIN(1165-week) AS RECENCY
+96         FROM final_week_merged
+97         GROUP BY PANID
+98         HAVING FREQUENCY>1;
+NOTE: Table WORK.PRE_RFM created, with 16 rows and 5 columns.
+99         QUIT;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+100
+101        data pre_rfm1;
+102        set pre_rfm;
+103        format last_buy mmddyy8.;
+104
+105        id=1;
+106        run;
+
+NOTE: There were 16 observations read from the data set WORK.PRE_RFM.
+NOTE: The data set WORK.PRE_RFM1 has 16 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+107
+108        proc corr data=pre_rfm1;
+109        var monetary frequency recency;
+110        run;
+NOTE: PROCEDURE CORR used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+111
+112        /* CREATING PERCENTILES */
+113        proc means data=pre_rfm1 MIN P20 P40 P60 P80 MAX;
+114        var monetary recency frequency;
+115        output out=summary  min= P20= P40= P60= P80= Max= /autoname;run;
+NOTE: There were 16 observations read from the data set WORK.PRE_RFM1.
+NOTE: The data set WORK.SUMMARY has 1 observations and 20 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+116
+117        proc print data=summary(obs=10);run;
+
+NOTE: There were 1 observations read from the data set WORK.SUMMARY.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+118        data summary;
+119        set summary;
+120        id=1;
+121        run;
+
+NOTE: There were 1 observations read from the data set WORK.SUMMARY.
+NOTE: The data set WORK.SUMMARY has 1 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+122
+123        proc sql;
+124        create table cust_clusters as
+125        select * from
+126        (select * from pre_rfm1) as a
+127        left join
+128        (select * from summary) as b
+129        on a.id=b.id;quit;
+WARNING: Variable id already exists on file WORK.CUST_CLUSTERS.
+NOTE: Table WORK.CUST_CLUSTERS created, with 16 rows and 26 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+130
+131        proc print data=cust_clusters(obs=10);run;
+
+NOTE: There were 10 observations read from the data set WORK.CUST_CLUSTERS.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+132
+133        /* SEGMENTING INTO CLUSTERS */
+134        data cust_clusters(drop = id _type_ _freq_ last_buy);
+135        set cust_clusters;
+136        if (monetary>monetary_p80 ) then segment=1;
+137        else if (monetary < monetary_p20 and frequency<frequency_p40 ) then segment=2;
+138        else segment=0;run;
+
+NOTE: There were 16 observations read from the data set WORK.CUST_CLUSTERS.
+NOTE: The data set WORK.CUST_CLUSTERS has 16 observations and 23 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+139
+140        PROC FREQ DATA=cust_clusters;
+141        TABLE segment;
+142        RUN;
+NOTE: There were 16 observations read from the data set WORK.CUST_CLUSTERS.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+143
+144        PROC SQL;
+145        CREATE TABLE segment1 AS
+146        SELECT * FROM cust_clusters WHERE segment=1;
+NOTE: Table WORK.SEGMENT1 created, with 3 rows and 23 columns.
+147        QUIT;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+148
+149        PROC SQL;
+150        CREATE TABLE segment2 AS
+151        SELECT * FROM cust_clusters WHERE segment=2;
+NOTE: Table WORK.SEGMENT2 created, with 2 rows and 23 columns.
+152        QUIT;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+153
+154        proc means data=segment1;run;
+NOTE: There were 3 observations read from the data set WORK.SEGMENT1.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+155        proc means data=segment2;run;
+NOTE: There were 2 observations read from the data set WORK.SEGMENT2.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

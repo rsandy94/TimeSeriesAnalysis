@@ -1,0 +1,70 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* Stand-in for HELLMANNS_FINAL: 6 stores x 12 weeks of units, price and weighted feature/display/promotion shares. */
+5          data HELLMANNS_FINAL;
+6          input iri_key week sum_units sum_tot_vol sum_dollars avg_price sum_w_feature sum_w_display sum_w_promotion;
+7          datalines;
+80         ;
+81         run;
+
+NOTE: The data set WORK.HELLMANNS_FINAL has 72 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+82
+83         /*MULTICOLLINEARITY*/
+84         PROC CORR DATA=HELLMANNS_FINAL;
+85         RUN;
+NOTE: PROCEDURE CORR used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+86
+87         PROC PANEL DATA = HELLMANNS_FINAL;
+88         ID IRI_KEY WEEK;
+89         MODEL sum_units = sum_w_feature sum_w_display sum_w_promotion /FIXTWO RANTWO;
+90         RUN;
+NOTE: PROCEDURE PANEL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+91         /*Interaction Effect*/
+92         data HELLMANNS_PANEL;
+93         set HELLMANNS_FINAL;
+94         PRICESQ = avg_price * avg_price;
+95         INTF_D =  sum_w_feature * sum_w_display;
+96         INTF_P =  sum_w_feature * sum_w_promotion;
+97         INTD_P = sum_w_display * sum_w_promotion;
+98         INTF_D_P = sum_w_display *  sum_w_feature * sum_w_promotion;
+99         RUN;
+
+NOTE: There were 72 observations read from the data set WORK.HELLMANNS_FINAL.
+NOTE: The data set WORK.HELLMANNS_PANEL has 72 observations and 14 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+100        PROC REG DATA=HELLMANNS_PANEL;
+101        MODEL sum_units = PRICESQ sum_w_feature sum_w_display sum_w_promotion INTF_D INTD_P/ VIF COLLIN;
+102        RUN;
+103        PROC PANEL DATA = HELLMANNS_PANEL;
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+104        ID IRI_KEY WEEK;
+105        MODEL sum_units = PRICESQ sum_w_feature sum_w_display sum_w_promotion INTF_D INTD_P /FIXTWO RANTWO;
+106        RUN;
+NOTE: PROCEDURE PANEL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

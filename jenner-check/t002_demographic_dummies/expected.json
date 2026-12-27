@@ -1,0 +1,13 @@
+{
+  "_captured_at": "2026-12-27T06:05:56.167684Z",
+  "_captured_run_id": "r_78076bc3f1664a93b4ac5c7299acf3e8",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "Table WORK.DEMOGRAPHICS created"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ]
+}

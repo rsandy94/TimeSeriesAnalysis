@@ -1,0 +1,14 @@
+{
+  "_captured_at": "2026-12-27T06:06:26.580679Z",
+  "_captured_run_id": "r_70e9e76eaeb243fe8bd1de80f3c1b228",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "PROCEDURE PANEL",
+    "PROCEDURE REG"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ]
+}

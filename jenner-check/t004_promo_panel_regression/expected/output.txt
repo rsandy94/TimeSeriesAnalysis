@@ -1,0 +1,267 @@
+                                                   The Jenner System               06:06 Sunday, December 27, 2026     1
+
+                                                   The CORR Procedure
+
+9  Variables:  iri_key  week     sum_units sum_tot_vol sum_dollars avg_price sum_w_feature sum_w_display sum_w_promotion
+
+
+                                                   Simple Statistics
+
+                 Variable                N        Mean     Std Dev         Sum     Minimum     Maximum
+
+                 iri_key                72   353.50000   173.70081       25452   101.00000   606.00000
+                 week                   72  1119.50000     3.47628       80604  1114.00000  1125.00000
+                 sum_units              72    87.00972    15.70357        6265    44.80000   121.90000
+                 sum_tot_vol            72  2610.29167   471.10701      187941  1344.00000  3657.00000
+                 sum_dollars            72   293.42306    65.75710       21126   170.55000   448.55000
+                 avg_price              72     0.11286     0.01776     8.12610     0.08250     0.13990
+                 sum_w_feature          72     0.27356     0.17235    19.69600     0.00100     0.57400
+                 sum_w_display          72     0.20722     0.12834    14.92000     0.00100     0.40000
+                 sum_w_promotion        72     0.34743     0.20608    25.01500     0.01000     0.69200
+
+
+                                        Pearson Correlation Coefficients, N = 72
+                                              Prob > |r| under H0: Rho=0
+
+                         iri_key          week     sum_units   sum_tot_vol   sum_dollars     avg_price  sum_w_feature
+
+   iri_key               1.00000       0.00000       0.28378       0.28378       0.10589      -0.14930        0.02547
+                                        1.0000        0.0157        0.0157        0.3760        0.2107         0.8318
+
+   week                  0.00000       1.00000      -0.12891      -0.12891      -0.15939      -0.08196        0.01413
+                          1.0000                      0.2805        0.2805        0.1811        0.4937         0.9062
+
+   sum_units             0.28378      -0.12891       1.00000       1.00000       0.71031      -0.14306        0.47056
+                          0.0157        0.2805                      <.0001        <.0001        0.2306         <.0001
+
+   sum_tot_vol           0.28378      -0.12891       1.00000       1.00000       0.71031      -0.14306        0.47056
+                          0.0157        0.2805        <.0001                      <.0001        0.2306         <.0001
+
+   sum_dollars           0.10589      -0.15939       0.71031       0.71031       1.00000       0.58403        0.42044
+                          0.3760        0.1811        <.0001        <.0001                      <.0001         0.0002
+
+   avg_price            -0.14930      -0.08196      -0.14306      -0.14306       0.58403       1.00000        0.04168
+                          0.2107        0.4937        0.2306        0.2306        <.0001                       0.7281
+
+   sum_w_feature         0.02547       0.01413       0.47056       0.47056       0.42044       0.04168        1.00000
+                          0.8318        0.9062        <.0001        <.0001        0.0002        0.7281
+
+   sum_w_display        -0.11767      -0.20852       0.26029       0.26029       0.23226       0.02773       -0.17169
+                          0.3249        0.0788        0.0272        0.0272        0.0496        0.8172         0.1493
+
+   sum_w_promotion      -0.07389      -0.05838       0.32853       0.32853       0.31377       0.09054        0.17568
+                          0.5373        0.6262        0.0048        0.0048        0.0073        0.4494         0.1399
+
+
+                                                     sum_w_display  sum_w_promotion
+
+                                    iri_key               -0.11767         -0.07389
+                                                            0.3249           0.5373
+
+                                    week                  -0.20852         -0.05838
+                                                            0.0788           0.6262
+
+                                    sum_units              0.26029          0.32853
+                                                            0.0272           0.0048
+
+                                    sum_tot_vol            0.26029          0.32853
+                                                            0.0272           0.0048
+
+                                    sum_dollars            0.23226          0.31377
+                                                            0.0496           0.0073
+
+                                    avg_price              0.02773          0.09054
+                                                            0.8172           0.4494
+
+                                    sum_w_feature         -0.17169          0.17568
+                                                            0.1493           0.1399
+
+                                    sum_w_display          1.00000         -0.00632
+                                                                             0.9579
+
+                                    sum_w_promotion       -0.00632          1.00000
+                                                            0.9579
+                                                   The Jenner System               06:06 Sunday, December 27, 2026     2
+
+
+                                                  The PANEL Procedure
+                    Fixed Two Way Estimates
+                    Dependent Variable: sum_units
+
+                              Model Description
+          Estimation Method                    FixTwo
+          Number of Cross Sections             6
+          Time Series Length                   12
+
+                               Fit Statistics
+          SSE                 2122.6913    DFE                    52
+          MSE                   40.8210    Root MSE           6.3891
+          R-Square               0.8788
+
+                        F Test for No Fixed Effects
+          Num DF     Den DF     F Value     Pr > F
+          ----------------------------------------
+          16         52             12.85     <.0001
+
+                         Parameter Estimates
+          Variable       DF      Estimate    Standard Error    t Value    Pr > |t|
+          ------------------------------------------------------------------------
+          Intercept       1     63.425898          3.628024    17.4822      <.0001
+          sum_w_feature   1     54.810784          5.333633    10.2764      <.0001
+          sum_w_display   1     46.102925          6.709265     6.8715      <.0001
+          sum_w_promotion   1     31.622938          4.231197     7.4738      <.0001
+
+
+                                                   The Jenner System               06:06 Sunday, December 27, 2026     3
+
+                                                  The PANEL Procedure
+                    Fuller and Battese Variance Components (RanTwo)
+                    Dependent Variable: sum_units
+
+                              Model Description
+          Estimation Method                    RanTwo
+          Number of Cross Sections             6
+          Time Series Length                   12
+
+                               Fit Statistics
+          SSE                 2790.1969    DFE                    68
+          MSE                   41.0323    Root MSE           6.4056
+          R-Square               0.7907
+
+                         Variance Component Estimates
+          Variance Component for Cross Sections      132.124738
+          Variance Component for Time Series           1.224977
+          Variance Component for Error                40.820987
+
+                       Hausman Test for Random Effects
+          Coefficients     DF     m Value     Pr > m
+          ------------------------------------------
+          3                3           1.65     0.6487
+
+                         Parameter Estimates
+          Variable       DF      Estimate    Standard Error    t Value    Pr > |t|
+          ------------------------------------------------------------------------
+          Intercept       1     51.400697          5.294367     9.7086      <.0001
+          sum_w_feature   1     57.210678          4.836137    11.8298      <.0001
+          sum_w_display   1     46.218514          6.160923     7.5019      <.0001
+          sum_w_promotion   1     29.879996          3.975608     7.5158      <.0001
+
+                                                   The Jenner System               06:06 Sunday, December 27, 2026     4
+
+                                                   The REG Procedure
+                                                     Model: MODEL1                                                      
+                                             Dependent Variable: sum_units                                              
+
+                                         Number of Observations Read        72
+                                         Number of Observations Used        72
+
+                                                 Analysis of Variance                         
+
+                                                      Sum of       Mean
+                         Source                 DF     Squares      Square   F Value    Pr > F
+                         ---------------  --------  ----------  ----------  --------  --------
+                         Model                   6  8563.81255  1427.30209     10.37    <.0001
+                         Error                  65  8944.93064   137.61432                    
+                         Corrected Total        71       17509                                
+
+                               Root MSE            11.73091    R-Square            0.4891
+                               Dependent Mean      87.00972    Adj R-Sq            0.4420
+                               Coeff Var           13.48230
+
+                                                  Parameter Estimates                              
+
+                                                Parameter   Standard                       Variance
+                    Variable               DF    Estimate      Error   t Value  Pr > |t|  Inflation
+                    ---------------  --------  ----------  ---------  --------  --------  ---------
+                    Intercept               1    63.55278    8.40569      7.56    <.0001          0
+                    PRICESQ                 1  -872.71358  350.34383     -2.49    0.0153    1.02178
+                    sum_w_feature           1    80.76543   17.09613      4.72    <.0001    4.47910
+                    sum_w_display           1    66.66303   27.42979      2.43    0.0179    6.39369
+                    sum_w_promotion         1     9.79559   13.85933      0.71    0.4822    4.20886
+                    INTF_D                  1  -170.05761   69.13670     -2.46    0.0166    6.61589
+                    INTD_P                  1    63.16411   59.80738      1.06    0.2948    8.28521
+
+                                                       Collinearity Diagnostics                                                       
+
+                      Condition  ---------------------------------------Proportion of Variation---------------------------------------
+  Number  Eigenvalue      Index     Intercept     PRICESQ    sum_w_feature    sum_w_display    sum_w_promotion       INTF_D     INTD_P
+--------  ----------  ---------  ------------  ----------  ---------------  ---------------  -----------------  -----------  ---------
+       1     5.72662    1.00000    0.00073654     0.00218          0.00150          0.00108            0.00154      0.00170    0.00133
+       2     0.48729    3.42812       0.00713     0.02627          0.01746          0.01092            0.00177      0.02046    0.03536
+       3     0.41037    3.73562       0.00181     0.00896          0.04847          0.00289            0.01731      0.07100    0.00967
+       4     0.27793    4.53920       0.00593     0.02176          0.00954          0.05131            0.08832   0.00010638    0.01820
+       5     0.05500   10.20374       0.09377     0.86220          0.02392          0.08560            0.04520      0.03384    0.04629
+       6     0.02959   13.91059       0.00390     0.00908          0.60974          0.00389            0.37962      0.67855    0.46207
+       7     0.01319   20.83690       0.88672     0.06954          0.28937          0.84430            0.46624      0.19434    0.42709
+
+                                                   The Jenner System               06:06 Sunday, December 27, 2026     5
+
+
+                                                  The PANEL Procedure
+                    Fixed Two Way Estimates
+                    Dependent Variable: sum_units
+
+                              Model Description
+          Estimation Method                    FixTwo
+          Number of Cross Sections             6
+          Time Series Length                   12
+
+                               Fit Statistics
+          SSE                 1442.5708    DFE                    49
+          MSE                   29.4402    Root MSE           5.4259
+          R-Square               0.9176
+
+                        F Test for No Fixed Effects
+          Num DF     Den DF     F Value     Pr > F
+          ----------------------------------------
+          16         49             15.93     <.0001
+
+                         Parameter Estimates
+          Variable       DF      Estimate    Standard Error    t Value    Pr > |t|
+          ------------------------------------------------------------------------
+          Intercept       1     73.344103          4.769768    15.3769      <.0001
+          PRICESQ         1   -866.577265        181.174600    -4.7831      <.0001
+          sum_w_feature   1     64.717604          9.388600     6.8932      <.0001
+          sum_w_display   1     48.539164         14.338445     3.3852      0.0014
+          sum_w_promotion   1     27.000002          7.145519     3.7786      0.0004
+          INTF_D          1    -40.699652         38.919356    -1.0457      0.3008
+          INTD_P          1     25.896485         31.973897     0.8099      0.4219
+
+
+                                                   The Jenner System               06:06 Sunday, December 27, 2026     6
+
+                                                  The PANEL Procedure
+                    Fuller and Battese Variance Components (RanTwo)
+                    Dependent Variable: sum_units
+
+                              Model Description
+          Estimation Method                    RanTwo
+          Number of Cross Sections             6
+          Time Series Length                   12
+
+                               Fit Statistics
+          SSE                 1922.1645    DFE                    65
+          MSE                   29.5718    Root MSE           5.4380
+          R-Square               0.8558
+
+                         Variance Component Estimates
+          Variance Component for Cross Sections      128.254052
+          Variance Component for Time Series           0.783650
+          Variance Component for Error                29.440220
+
+                       Hausman Test for Random Effects
+          Coefficients     DF     m Value     Pr > m
+          ------------------------------------------
+          6                6           3.04     0.8034
+
+                         Parameter Estimates
+          Variable       DF      Estimate    Standard Error    t Value    Pr > |t|
+          ------------------------------------------------------------------------
+          Intercept       1     61.336625          6.239955     9.8297      <.0001
+          PRICESQ         1   -865.859256        170.853390    -5.0678      <.0001
+          sum_w_feature   1     69.489930          8.313854     8.3583      <.0001
+          sum_w_display   1     47.610875         13.524418     3.5204      0.0008
+          sum_w_promotion   1     23.598076          6.778056     3.4815      0.0009
+          INTF_D          1    -54.112930         34.616164    -1.5632      0.1229
+          INTD_P          1     38.459635         29.661721     1.2966      0.1994
+
